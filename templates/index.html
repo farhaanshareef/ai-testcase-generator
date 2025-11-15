@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JIRA Test Case Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔍 JIRA Test Case Generator</h1>
+            <p class="subtitle">Generate comprehensive test cases from your JIRA user stories</p>
+        </header>
+
+        <div class="form-section">
+            <h2>LLM Configuration</h2>
+            <form id="llmForm">
+                <div class="form-group">
+                    <label>Select LLM Provider *</label>
+                    <div class="radio-group">
+                        <label class="radio-label" title="Note: Requires Ollama running locally on http://localhost:11434">
+                            <input type="radio" name="llm_provider" value="local" checked>
+                            <span>Local (Ollama)</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="llm_provider" value="openai">
+                            <span>OpenAI</span>
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="llm_provider" value="gemini">
+                            <span>Gemini</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group" id="apiKeyGroup" style="display: none;">
+                    <label for="api_key">API Key *</label>
+                    <input type="password" id="api_key" name="api_key" 
+                           placeholder="Enter your API key">
+                    <small id="apiKeyHelp">API key will be required for the selected provider</small>
+                </div>
+            </form>
+
+            <h2>JIRA Configuration</h2>
+            <form id="jiraForm">
+                <div class="form-group">
+                    <label for="jira_domain">JIRA Domain *</label>
+                    <input type="text" id="jira_domain" name="jira_domain" 
+                           placeholder="e.g., yourcompany.atlassian.net" required>
+                    <small>Enter your JIRA domain</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="jira_email">JIRA Email *</label>
+                    <input type="email" id="jira_email" name="jira_email" 
+                           placeholder="your.email@company.com" required>
+                    <small>Your JIRA account email</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="jira_token">JIRA API Token *</label>
+                    <input type="password" id="jira_token" name="jira_token" 
+                           placeholder="ATATT3xFfGF0..." required>
+                    <small>
+                        <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank">How to get API token</a>
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="story_id">User Story ID(s) *</label>
+                    <input type="text" id="story_id" name="story_id" 
+                           placeholder="e.g., ND-99, ND-100 or FP2-1" required>
+                    <small>Enter one or more JIRA issue keys separated by commas (e.g., ND-99, ND-100)</small>
+                </div>
+
+                <button type="submit" id="fetchBtn" class="btn btn-primary">
+                    <span class="btn-text">Fetch Story & Generate Test Cases</span>
+                    <span class="btn-loader" style="display: none;">⏳ Processing...</span>
+                </button>
+            </form>
+        </div>
+
+        <div id="loadingSection" class="loading-section" style="display: none;">
+            <div class="loader"></div>
+            <p id="loadingText">Fetching story from JIRA...</p>
+        </div>
+
+        <div id="storySection" class="story-section" style="display: none;">
+            <h2>📋 Story Details</h2>
+            <div class="story-card">
+                <div class="story-header">
+                    <h3 id="storyId"></h3>
+                    <span id="storySummary" class="story-summary"></span>
+                </div>
+                <div class="story-description">
+                    <strong>Description:</strong>
+                    <pre id="storyDescription"></pre>
+                </div>
+            </div>
+
+            <div id="testCasesSection" class="test-cases-section">
+                <h2>✅ Generated Test Cases</h2>
+                <div class="test-cases-header">
+                    <span id="testCasesCount"></span>
+                    <button id="downloadBtn" class="btn btn-success" style="display: none;">
+                        📥 Download Excel
+                    </button>
+                </div>
+                <div id="testCasesList" class="test-cases-list"></div>
+            </div>
+        </div>
+
+        <div id="errorSection" class="error-section" style="display: none;">
+            <div class="error-card">
+                <h3>❌ Error</h3>
+                <p id="errorMessage"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
+
